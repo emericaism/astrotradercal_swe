@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astro Trading Calendar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --bg-deep: #0a0b12;
+  --bg-card: #11121c;
+  --bg-elevated: #181a28;
+  --gold: #c9a84c;
+  --gold-dim: #8a7234;
+  --gold-bright: #f0d878;
+  --text: #d4d0c8;
+  --text-dim: #7a7668;
+  --text-bright: #f0ece0;
+  --red: #c0392b;
+  --red-bg: rgba(192,57,43,0.12);
+  --orange: #d4722a;
+  --orange-bg: rgba(212,114,42,0.12);
+  --yellow: #c9a84c;
+  --yellow-bg: rgba(201,168,76,0.12);
+  --light-green: #5a9e6f;
+  --light-green-bg: rgba(90,158,111,0.12);
+  --dark-green: #1a8a4a;
+  --dark-green-bg: rgba(26,138,74,0.15);
+  --border: rgba(201,168,76,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stars background */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(201,168,76,0.4), transparent),
+    radial-gradient(1px 1px at 30% 50%, rgba(201,168,76,0.3), transparent),
+    radial-gradient(1px 1px at 50% 10%, rgba(240,216,120,0.3), transparent),
+    radial-gradient(1px 1px at 70% 80%, rgba(201,168,76,0.2), transparent),
+    radial-gradient(1px 1px at 90% 30%, rgba(240,216,120,0.4), transparent),
+    radial-gradient(1px 1px at 15% 70%, rgba(201,168,76,0.3), transparent),
+    radial-gradient(1px 1px at 85% 60%, rgba(240,216,120,0.2), transparent),
+    radial-gradient(1.5px 1.5px at 40% 90%, rgba(201,168,76,0.5), transparent),
+    radial-gradient(1px 1px at 60% 40%, rgba(201,168,76,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 20% 45%, rgba(240,216,120,0.4), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 48px 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(28px, 5vw, 52px);
+  color: var(--gold);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  text-shadow: 0 0 40px rgba(201,168,76,0.3);
+  margin-bottom: 8px;
+}
+
+.header .subtitle {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: var(--text-dim);
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+/* Onboarding */
+.onboarding {
+  max-width: 520px;
+  margin: 60px auto;
+  padding: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.onboarding .zodiac-ring {
+  font-size: 28px;
+  letter-spacing: 8px;
+  margin-bottom: 24px;
+  opacity: 0.7;
+}
+
+.onboarding h2 {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  color: var(--gold);
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.onboarding p {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 8px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-bright);
+  font-family: 'Jost', sans-serif;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--gold);
+}
+
+.btn-generate {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 14px 48px;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: var(--bg-deep);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-generate:hover {
+  background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+  box-shadow: 0 4px 24px rgba(201,168,76,0.3);
+  transform: translateY(-1px);
+}
+
+.city-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+  display: none;
+}
+
+.city-suggestions.open { display: block; }
+
+.city-suggestion {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  transition: background 0.15s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.city-suggestion:hover { background: var(--bg-elevated); }
+
+.city-suggestion .city-name { color: var(--text-bright); }
+.city-suggestion .city-country { color: var(--text-dim); font-size: 12px; }
+
+.geo-preview {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  background: rgba(201,168,76,0.06);
+  border: 1px solid rgba(201,168,76,0.12);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  display: none;
+  text-align: left;
+}
+
+.geo-preview.active { display: block; }
+.geo-preview .geo-coords { color: var(--gold-dim); font-family: 'Jost', sans-serif; }
+.geo-preview .geo-tz { color: var(--text-dim); margin-top: 2px; }
+
+/* Dashboard */
+.dashboard { display: none; max-width: 1200px; margin: 0 auto; padding: 24px; }
+.dashboard.active { display: block; }
+
+.profile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.profile-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sun-sign-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.profile-details h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  font-size: 16px;
+}
+
+.profile-details span {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-btn {
+  padding: 8px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+.nav-btn.active { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold); }
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.month-nav button {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.month-nav button:hover { border-color: var(--gold); color: var(--gold); }
+
+.month-nav .month-label {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  color: var(--gold);
+  min-width: 180px;
+  text-align: center;
+}
+
+/* Summary cards */
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.summary-card .label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.summary-card .value {
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.summary-card .detail {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Calendar grid */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.cal-header {
+  text-align: center;
+  padding: 12px 4px;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  min-height: 80px;
+  padding: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-day:hover { border-color: var(--gold); transform: translateY(-1px); }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-day.empty:hover { transform: none; }
+.cal-day.today { border-color: var(--gold); box-shadow: 0 0 12px rgba(201,168,76,0.2); }
+
+.cal-day .day-num {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.cal-day .day-score {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: auto;
+}
+
+.cal-day .day-planet {
+  font-size: 16px;
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  opacity: 0.6;
+}
+
+/* Rating colors */
+.rating-5 { background: var(--dark-green-bg) !important; border-left: 3px solid var(--dark-green) !important; }
+.rating-5 .day-num, .rating-5 .day-score { color: var(--dark-green); }
+.rating-4 { background: var(--light-green-bg) !important; border-left: 3px solid var(--light-green) !important; }
+.rating-4 .day-num, .rating-4 .day-score { color: var(--light-green); }
+.rating-3 { background: var(--yellow-bg) !important; border-left: 3px solid var(--yellow) !important; }
+.rating-3 .day-num, .rating-3 .day-score { color: var(--yellow); }
+.rating-2 { background: var(--orange-bg) !important; border-left: 3px solid var(--orange) !important; }
+.rating-2 .day-num, .rating-2 .day-score { color: var(--orange); }
+.rating-1 { background: var(--red-bg) !important; border-left: 3px solid var(--red) !important; }
+.rating-1 .day-num, .rating-1 .day-score { color: var(--red); }
+
+/* Legend */
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Day detail panel */
+.day-detail {
+  display: none;
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+  animation: fadeIn 0.3s;
+}
+
+.day-detail.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.day-detail h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.aspect-list { list-style: none; }
+
+.aspect-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(201,168,76,0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  font-size: 14px;
+}
+
+.aspect-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.aspect-desc {
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.aspect-desc .transit-label { color: var(--gold); }
+.aspect-desc .natal-label { color: var(--text-bright); }
+.aspect-desc .aspect-name-inline { color: var(--gold-dim); font-style: italic; }
+.aspect-desc .sign-label { font-family: 'Cinzel', serif; font-size: 13px; }
+
+.aspect-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  width: 100%;
+  padding-left: 70px;
+  margin-top: -4px;
+}
+
+.aspect-house-note {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  background: rgba(201,168,76,0.1);
+  color: var(--gold-dim);
+}
+
+.aspect-house-note.financial { background: rgba(26,138,74,0.15); color: var(--light-green); }
+
+.aspect-tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.aspect-tag.benefic { background: rgba(26,138,74,0.2); color: var(--dark-green); }
+.aspect-tag.malefic { background: rgba(192,57,43,0.2); color: var(--red); }
+.aspect-tag.neutral { background: rgba(201,168,76,0.15); color: var(--yellow); }
+
+.weekly-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.weekly-strip .week-block {
+  padding: 16px 8px;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.weekly-strip .week-block .wday {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.weekly-strip .week-block .wdate {
+  font-family: 'Cinzel', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.weekly-strip .week-block .wlabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Transits panel */
+.transits-panel {
+  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.transits-panel h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.transit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(201,168,76,0.06);
+  font-size: 14px;
+}
+
+.transit-planet { font-size: 20px; }
+.transit-sign { color: var(--gold); font-family: 'Cinzel', serif; font-size: 13px; min-width: 90px; }
+.transit-deg { color: var(--text-dim); font-size: 12px; min-width: 60px; }
+.transit-house { color: var(--text-dim); font-size: 12px; }
+
+.disclaimer {
+  text-align: center;
+  padding: 20px;
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  opacity: 0.6;
+}
+
+.btn-back {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  margin-left: 12px;
+  transition: all 0.2s;
+}
+.btn-back:hover { color: var(--gold); border-color: var(--gold); }
+
+@media (max-width: 768px) {
+  .cal-day { min-height: 60px; padding: 4px; }
+  .cal-day .day-num { font-size: 12px; }
+  .cal-day .day-planet { font-size: 12px; }
+  .cal-day .day-score { font-size: 8px; }
+  .weekly-strip { grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .weekly-strip .week-block { padding: 10px 4px; }
+  .weekly-strip .week-block .wdate { font-size: 16px; }
+  .summary-row { grid-template-columns: 1fr 1fr; }
+  .profile-bar { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>☿ Astro Trader ☿</h1>
+    <div class="subtitle">Celestial Financial Guidance · Planetary Transit Calendar</div>
+  </div>
+
+  <div id="onboarding" class="onboarding">
+    <div class="zodiac-ring">♈♉♊♋♌♍♎♏♐♑♒♓</div>
+    <h2>Enter Your Birth Data</h2>
+    <p>Your natal chart reveals the cosmic rhythms that influence your financial fortune. Enter your date of birth to generate your personalized trading calendar.</p>
+    <div class="form-group">
+      <label>Date of Birth</label>
+      <input type="date" id="birthdate" value="1990-06-15">
+    </div>
+    <div class="form-group">
+      <label>Birth Time (improves house accuracy)</label>
+      <input type="time" id="birthtime" value="12:00">
+    </div>
+    <div class="form-group">
+      <label>City of Birth</label>
+      <div style="position:relative">
+        <input type="text" id="birthcity" placeholder="Start typing a city…" autocomplete="off" oninput="onCityInput(this.value)" onfocus="onCityInput(this.value)">
+        <div id="citySuggestions" class="city-suggestions"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Country of Birth</label>
+      <input type="text" id="birthcountry" placeholder="Auto-filled from city selection" readonly style="opacity:0.7">
+    </div>
+    <div class="form-group" id="dstGroup" style="display:none">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-family:'Jost',sans-serif;font-size:14px;color:var(--text)">
+        <input type="checkbox" id="dstCheck" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer">
+        <span>I was born during Daylight Saving Time <span style="color:var(--text-dim);font-size:12px">(summer months in most US/European locations)</span></span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label>Rising Sign <span style="text-transform:none;letter-spacing:0;font-size:11px;color:var(--text-dim)">(if you know it from a professional reading)</span></label>
+      <select id="risingOverride">
+        <option value="">Auto-calculate from birth data</option>
+        <option value="0">♈ Aries Rising</option>
+        <option value="1">♉ Taurus Rising</option>
+        <option value="2">♊ Gemini Rising</option>
+        <option value="3">♋ Cancer Rising</option>
+        <option value="4">♌ Leo Rising</option>
+        <option value="5">♍ Virgo Rising</option>
+        <option value="6">♎ Libra Rising</option>
+        <option value="7">♏ Scorpio Rising</option>
+        <option value="8">♐ Sagittarius Rising</option>
+        <option value="9">♑ Capricorn Rising</option>
+        <option value="10">♒ Aquarius Rising</option>
+        <option value="11">♓ Pisces Rising</option>
+      </select>
+    </div>
+    <div id="geoPreview" class="geo-preview"></div>
+    <button class="btn-generate" onclick="generateCalendar()">Reveal Your Calendar</button>
+  </div>
+
+  <div id="dashboard" class="dashboard">
+    <div class="profile-bar">
+      <div class="profile-info">
+        <div class="sun-sign-icon" id="signIcon"></div>
+        <div class="profile-details">
+          <h3 id="signName"></h3>
+          <span id="signDates"></span>
+        </div>
+      </div>
+      <div class="nav-controls">
+        <button class="nav-btn active" onclick="setView('month')" id="btnMonth">Month</button>
+        <button class="nav-btn" onclick="setView('week')" id="btnWeek">Week</button>
+        <div class="month-nav">
+          <button onclick="changeMonth(-1)">◂</button>
+          <span class="month-label" id="monthLabel"></span>
+          <button onclick="changeMonth(1)">▸</button>
+        </div>
+        <button class="btn-back" onclick="resetApp()">New Chart</button>
+      </div>
+    </div>
+
+    <div class="summary-row" id="summaryRow"></div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--dark-green)"></div> Excellent</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--light-green)"></div> Good</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div> Neutral</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Caution</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Avoid</div>
+    </div>
+
+    <div id="calendarContainer"></div>
+    <div id="dayDetail" class="day-detail"></div>
+    <div id="transitsPanel" class="transits-panel" style="display:none"></div>
+
+    <div class="disclaimer">
+      ⚠ For entertainment purposes only. Planetary positions use Keplerian orbital mechanics with geocentric conversion — accuracy: Sun ±0.01°, Jupiter/Saturn/Neptune ±0.5°, Venus/Mars/Uranus ±1-2°, Mercury ±5-10°, Moon ±2° (ELP2000). For professional chart work, verify with Swiss Ephemeris. Never make financial decisions solely based on astrological guidance.
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// SWISS EPHEMERIS API INTEGRATION
+// Calls server-side Swiss Ephemeris for precise positions
+// Falls back to local calculations if API unavailable
+// =============================================
+
+const API_URL = '/api/ephemeris';
+const positionCache = {}; // keyed by 'YYYY-MM-DD'
+let useAPI = true; // set to false if API fails
+
+async function apiCall(action, params) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, params }),
+    });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.warn('Swiss Ephemeris API unavailable, using local calculations:', e.message);
+    useAPI = false;
+    return null;
+  }
+}
+
+// Fetch natal chart from Swiss Ephemeris
+async function fetchNatalChart(year, month, day, hour, minute, latitude, longitude) {
+  const data = await apiCall('natal', { year, month, day, hour, minute, latitude, longitude });
+  if (!data) return null;
+  return data;
+}
+
+// Fetch transit positions for a range of days, cache them
+async function fetchTransitRange(startYear, startMonth, startDay, numDays) {
+  const data = await apiCall('transits', {
+    startYear, startMonth, startDay, days: numDays,
+    // Don't pass natal data — we'll score client-side for flexibility
+  });
+  if (!data || !data.days) return false;
+
+  for (const day of data.days) {
+    const key = day.date;
+    // Convert API format to simple {Planet: longitude} for compatibility
+    const positions = {};
+    for (const [name, p] of Object.entries(day.positions)) {
+      positions[name] = p.lon;
+      // Store speed for retrograde detection
+      positions[name + '_speed'] = p.speed;
+    }
+    positionCache[key] = positions;
+  }
+  return true;
+}
+
+// Override: get positions from cache if available, else compute locally
+function getPlanetaryPositionsForDate(date) {
+  const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  if (positionCache[key]) {
+    return positionCache[key];
+  }
+  // Fallback to local calculation
+  const jd = dateToJD(date);
+  return getPlanetaryPositionsLocal(jd);
+}
+
+// Check Mercury retrograde from cached speed data
+function isMercuryRetrogradeCached(date) {
+  const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  if (positionCache[key] && positionCache[key].Mercury_speed !== undefined) {
+    return positionCache[key].Mercury_speed < 0;
+  }
+  // Fallback
+  const jd = dateToJD(date);
+  return isMercuryRetrograde(jd);
+}
+
+// =============================================
+// ASTRONOMICAL / ASTROLOGICAL ENGINE
+// Local calculations as fallback
+// using VSOP87-derived truncated series
+// =============================================
+
+const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGN_SYMBOLS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const PLANETS = ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+const PLANET_SYMBOLS = ['☉','☽','☿','♀','♂','♃','♄','♅','♆','♇'];
+const PLANET_GLYPHS = {'Sun':'☉','Moon':'☽','Mercury':'☿','Venus':'♀','Mars':'♂','Jupiter':'♃','Saturn':'♄','Uranus':'♅','Neptune':'♆','Pluto':'♇'};
+
+// Financial significance of planets (higher = more impact on finances)
+const FINANCIAL_WEIGHT = { Sun:0.8, Moon:0.5, Mercury:0.9, Venus:0.85, Mars:0.7, Jupiter:1.0, Saturn:0.9, Uranus:0.75, Neptune:0.4, Pluto:0.6 };
+
+// =============================================
+// CITY GEODATABASE (~350 major world cities)
+// [name, country, latitude, longitude, UTC offset hours]
+// =============================================
+const CITIES = [
+  ["New York","United States",40.71,-74.01,-5],["Los Angeles","United States",34.05,-118.24,-8],["Chicago","United States",41.88,-87.63,-6],["Houston","United States",29.76,-95.37,-6],["Phoenix","United States",33.45,-112.07,-7],["Philadelphia","United States",39.95,-75.17,-5],["San Antonio","United States",29.42,-98.49,-6],["San Diego","United States",32.72,-117.16,-8],["Dallas","United States",32.78,-96.80,-6],["San Jose","United States",37.34,-121.89,-8],
+  ["Austin","United States",30.27,-97.74,-6],["Jacksonville","United States",30.33,-81.66,-5],["San Francisco","United States",37.77,-122.42,-8],["Seattle","United States",47.61,-122.33,-8],["Denver","United States",39.74,-104.99,-7],["Nashville","United States",36.16,-86.78,-6],["Washington DC","United States",38.91,-77.04,-5],["Boston","United States",42.36,-71.06,-5],["Las Vegas","United States",36.17,-115.14,-8],["Portland","United States",45.52,-122.68,-8],
+  ["Miami","United States",25.76,-80.19,-5],["Atlanta","United States",33.75,-84.39,-5],["Minneapolis","United States",44.98,-93.27,-6],["Detroit","United States",42.33,-83.05,-5],["Charlotte","United States",35.23,-80.84,-5],["St. Louis","United States",38.63,-90.20,-6],["Pittsburgh","United States",40.44,-79.99,-5],["Tampa","United States",27.95,-82.46,-5],["Baltimore","United States",39.29,-76.61,-5],["Orlando","United States",28.54,-81.38,-5],
+  ["London","United Kingdom",51.51,-0.13,0],["Birmingham","United Kingdom",52.49,-1.89,0],["Manchester","United Kingdom",53.48,-2.24,0],["Edinburgh","United Kingdom",55.95,-3.19,0],["Glasgow","United Kingdom",55.86,-4.25,0],["Liverpool","United Kingdom",53.41,-2.98,0],["Bristol","United Kingdom",51.45,-2.59,0],["Leeds","United Kingdom",53.80,-1.55,0],
+  ["Paris","France",48.86,2.35,1],["Marseille","France",43.30,5.37,1],["Lyon","France",45.76,4.84,1],["Toulouse","France",43.60,1.44,1],["Nice","France",43.71,7.26,1],["Bordeaux","France",44.84,-0.58,1],
+  ["Berlin","Germany",52.52,13.41,1],["Hamburg","Germany",53.55,9.99,1],["Munich","Germany",48.14,11.58,1],["Frankfurt","Germany",50.11,8.68,1],["Cologne","Germany",50.94,6.96,1],["Stuttgart","Germany",48.78,9.18,1],
+  ["Rome","Italy",41.90,12.50,1],["Milan","Italy",45.46,9.19,1],["Naples","Italy",40.85,14.27,1],["Turin","Italy",45.07,7.69,1],["Florence","Italy",43.77,11.25,1],
+  ["Madrid","Spain",40.42,-3.70,1],["Barcelona","Spain",41.39,2.17,1],["Valencia","Spain",39.47,-0.38,1],["Seville","Spain",37.39,-5.99,1],["Bilbao","Spain",43.26,-2.93,1],
+  ["Lisbon","Portugal",38.72,-9.14,0],["Porto","Portugal",41.15,-8.61,0],
+  ["Amsterdam","Netherlands",52.37,4.90,1],["Rotterdam","Netherlands",51.92,4.48,1],["Brussels","Belgium",50.85,4.35,1],["Zurich","Switzerland",47.38,8.54,1],["Geneva","Switzerland",46.20,6.14,1],["Vienna","Austria",48.21,16.37,1],["Prague","Czech Republic",50.08,14.44,1],["Warsaw","Poland",52.23,21.01,1],["Krakow","Poland",50.06,19.94,1],["Budapest","Hungary",47.50,19.04,1],
+  ["Copenhagen","Denmark",55.68,12.57,1],["Stockholm","Sweden",59.33,18.07,1],["Oslo","Norway",59.91,10.75,1],["Helsinki","Finland",60.17,24.94,2],["Dublin","Ireland",53.35,-6.26,0],["Athens","Greece",37.98,23.73,2],["Bucharest","Romania",44.43,26.10,2],
+  ["Istanbul","Turkey",41.01,28.98,3],["Ankara","Turkey",39.93,32.86,3],["Moscow","Russia",55.76,37.62,3],["St. Petersburg","Russia",59.93,30.32,3],["Kyiv","Ukraine",50.45,30.52,2],
+  ["Tokyo","Japan",35.68,139.69,9],["Osaka","Japan",34.69,135.50,9],["Yokohama","Japan",35.44,139.64,9],["Nagoya","Japan",35.18,136.91,9],["Kyoto","Japan",35.01,135.77,9],
+  ["Beijing","China",39.90,116.41,8],["Shanghai","China",31.23,121.47,8],["Guangzhou","China",23.13,113.26,8],["Shenzhen","China",22.54,114.06,8],["Hong Kong","China",22.32,114.17,8],["Chengdu","China",30.57,104.07,8],["Wuhan","China",30.59,114.31,8],
+  ["Seoul","South Korea",37.57,126.98,9],["Busan","South Korea",35.18,129.08,9],
+  ["Taipei","Taiwan",25.03,121.57,8],
+  ["Mumbai","India",19.08,72.88,5.5],["Delhi","India",28.70,77.10,5.5],["Bangalore","India",12.97,77.59,5.5],["Hyderabad","India",17.39,78.49,5.5],["Chennai","India",13.08,80.27,5.5],["Kolkata","India",22.57,88.36,5.5],["Ahmedabad","India",23.02,72.57,5.5],["Pune","India",18.52,73.86,5.5],["Jaipur","India",26.91,75.79,5.5],
+  ["Bangkok","Thailand",13.76,100.50,7],["Singapore","Singapore",1.35,103.82,8],["Kuala Lumpur","Malaysia",3.14,101.69,8],["Jakarta","Indonesia",-6.21,106.85,7],["Manila","Philippines",14.60,120.98,8],["Hanoi","Vietnam",21.03,105.85,7],["Ho Chi Minh City","Vietnam",10.82,106.63,7],
+  ["Sydney","Australia",-33.87,151.21,10],["Melbourne","Australia",-37.81,144.96,10],["Brisbane","Australia",-27.47,153.03,10],["Perth","Australia",-31.95,115.86,8],["Auckland","New Zealand",-36.85,174.76,12],["Wellington","New Zealand",-41.29,174.78,12],
+  ["Dubai","UAE",25.20,55.27,4],["Abu Dhabi","UAE",24.45,54.65,4],["Riyadh","Saudi Arabia",24.71,46.68,3],["Jeddah","Saudi Arabia",21.49,39.19,3],["Doha","Qatar",25.29,51.53,3],["Kuwait City","Kuwait",29.37,47.98,3],["Beirut","Lebanon",33.89,35.50,2],["Tel Aviv","Israel",32.09,34.78,2],["Jerusalem","Israel",31.77,35.23,2],["Tehran","Iran",35.69,51.39,3.5],
+  ["Cairo","Egypt",30.04,31.24,2],["Alexandria","Egypt",31.20,29.95,2],["Lagos","Nigeria",6.52,3.38,1],["Nairobi","Kenya",-1.29,36.82,3],["Johannesburg","South Africa",-26.20,28.05,2],["Cape Town","South Africa",-33.93,18.42,2],["Casablanca","Morocco",33.57,-7.59,1],["Addis Ababa","Ethiopia",9.02,38.75,3],["Accra","Ghana",5.56,-0.19,0],["Dar es Salaam","Tanzania",-6.79,39.28,3],
+  ["Toronto","Canada",43.65,-79.38,-5],["Montreal","Canada",45.50,-73.57,-5],["Vancouver","Canada",49.28,-123.12,-8],["Calgary","Canada",51.05,-114.07,-7],["Ottawa","Canada",45.42,-75.70,-5],["Edmonton","Canada",53.55,-113.49,-7],
+  ["Mexico City","Mexico",19.43,-99.13,-6],["Guadalajara","Mexico",20.67,-103.35,-6],["Monterrey","Mexico",25.67,-100.31,-6],["Bogota","Colombia",4.71,-74.07,-5],["Medellin","Colombia",6.25,-75.56,-5],["Lima","Peru",-12.05,-77.04,-5],["Santiago","Chile",-33.45,-70.67,-4],["Buenos Aires","Argentina",-34.60,-58.38,-3],["Sao Paulo","Brazil",-23.55,-46.63,-3],["Rio de Janeiro","Brazil",-22.91,-43.17,-3],["Brasilia","Brazil",-15.79,-47.88,-3],["Havana","Cuba",23.11,-82.37,-5],["Caracas","Venezuela",10.48,-66.90,-4],["Quito","Ecuador",-0.18,-78.47,-5],["Montevideo","Uruguay",-34.88,-56.16,-3],
+  ["Islamabad","Pakistan",33.69,73.04,5],["Karachi","Pakistan",24.86,67.01,5],["Lahore","Pakistan",31.55,74.35,5],["Dhaka","Bangladesh",23.81,90.41,6],["Colombo","Sri Lanka",6.93,79.85,5.5],["Kathmandu","Nepal",27.72,85.32,5.75],
+  ["Honolulu","United States",21.31,-157.86,-10],["Anchorage","United States",61.22,-149.90,-9],["Salt Lake City","United States",40.76,-111.89,-7],["New Orleans","United States",29.95,-90.07,-6],["Raleigh","United States",35.78,-78.64,-5],["Cincinnati","United States",39.10,-84.51,-5],["Kansas City","United States",39.10,-94.58,-6],["Milwaukee","United States",43.04,-87.91,-6],["Oklahoma City","United States",35.47,-97.52,-6],["Memphis","United States",35.15,-90.05,-6],
+  ["Havana","Cuba",23.11,-82.37,-5],["San Juan","Puerto Rico",18.47,-66.11,-4],["Kingston","Jamaica",18.0,-76.8,-5],["Panama City","Panama",8.98,-79.52,-5],["Guatemala City","Guatemala",14.63,-90.51,-6],["San Salvador","El Salvador",13.69,-89.19,-6],["Managua","Nicaragua",12.15,-86.27,-6],["Tegucigalpa","Honduras",14.07,-87.22,-6],["San Jose","Costa Rica",9.93,-84.08,-6],
+  ["Zurich","Switzerland",47.38,8.54,1],["Bern","Switzerland",46.95,7.45,1],["Luxembourg","Luxembourg",49.61,6.13,1],["Bratislava","Slovakia",48.15,17.11,1],["Ljubljana","Slovenia",46.06,14.51,1],["Zagreb","Croatia",45.81,15.98,1],["Belgrade","Serbia",44.79,20.47,1],["Sofia","Bulgaria",42.70,23.32,2],["Tallinn","Estonia",59.44,24.75,2],["Riga","Latvia",56.95,24.11,2],["Vilnius","Lithuania",54.69,25.28,2]
+].map(c => ({ name:c[0], country:c[1], lat:c[2], lon:c[3], utcOff:c[4] }));
+
+let selectedCity = null;
+
+function onCityInput(val) {
+  const box = document.getElementById('citySuggestions');
+  if (!val || val.length < 2) { box.classList.remove('open'); return; }
+  const q = val.toLowerCase();
+  const matches = CITIES.filter(c =>
+    c.name.toLowerCase().startsWith(q) ||
+    c.name.toLowerCase().includes(q) ||
+    (c.country.toLowerCase().includes(q))
+  ).slice(0, 8);
+  if (matches.length === 0) { box.classList.remove('open'); return; }
+  box.innerHTML = matches.map((c, i) =>
+    `<div class="city-suggestion" onclick="selectCity(${i}, '${q}')">
+      <span class="city-name">${c.name}</span>
+      <span class="city-country">${c.country}</span>
+    </div>`
+  ).join('');
+  box.classList.add('open');
+  // Store matches for selection
+  box._matches = matches;
+}
+
+function selectCity(idx, q) {
+  const box = document.getElementById('citySuggestions');
+  const city = box._matches[idx];
+  selectedCity = city;
+  document.getElementById('birthcity').value = city.name;
+  document.getElementById('birthcountry').value = city.country;
+  box.classList.remove('open');
+
+  const latDir = city.lat >= 0 ? 'N' : 'S';
+  const lonDir = city.lon >= 0 ? 'E' : 'W';
+  const preview = document.getElementById('geoPreview');
+  preview.innerHTML = `
+    <div class="geo-coords">📍 ${Math.abs(city.lat).toFixed(2)}°${latDir}, ${Math.abs(city.lon).toFixed(2)}°${lonDir}</div>
+    <div class="geo-tz">UTC ${city.utcOff >= 0 ? '+' : ''}${city.utcOff} standard time · Check DST box below if applicable</div>
+  `;
+  preview.classList.add('active');
+
+  // Show DST checkbox for locations that commonly observe DST
+  // (most of US, Canada, Europe, parts of South America, Australia)
+  const dstCountries = ['United States','Canada','United Kingdom','France','Germany','Italy','Spain','Netherlands','Belgium','Switzerland','Austria','Czech Republic','Poland','Hungary','Denmark','Sweden','Norway','Finland','Ireland','Greece','Romania','Portugal','Croatia','Serbia','Bulgaria','Estonia','Latvia','Lithuania','Slovakia','Slovenia','Luxembourg','Australia','New Zealand','Mexico','Cuba','Brazil','Chile','Paraguay'];
+  const showDst = dstCountries.includes(city.country);
+  document.getElementById('dstGroup').style.display = showDst ? 'block' : 'none';
+  if (!showDst) document.getElementById('dstCheck').checked = false;
+}
+
+// Close suggestions on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#birthcity') && !e.target.closest('#citySuggestions')) {
+    document.getElementById('citySuggestions').classList.remove('open');
+  }
+});
+
+// =============================================
+// ASCENDANT & HOUSE SYSTEM (Placidus-approximation)
+// Using Meeus "Astronomical Algorithms" formulas
+// =============================================
+
+// Calculate obliquity of the ecliptic (Meeus Ch.22)
+function obliquity(jd) {
+  const t = T(jd);
+  // Full IAU formula
+  return 23.439291 - 0.0130042 * t - 1.64e-7 * t*t + 5.036e-7 * t*t*t;
+}
+
+// Calculate Greenwich Mean Sidereal Time in degrees (Meeus Ch.12)
+function gmstDeg(jd) {
+  const t = T(jd);
+  // High-precision GMST formula from Meeus
+  let theta = 280.46061837
+    + 360.98564736629 * (jd - 2451545.0)
+    + 0.000387933 * t * t
+    - t * t * t / 38710000.0;
+  return norm360(theta);
+}
+
+// Calculate Local Sidereal Time in degrees
+function localSiderealTime(jd, lonDeg) {
+  return norm360(gmstDeg(jd) + lonDeg);
+}
+
+// Calculate Ascendant — Meeus Ch.18 / standard formula
+// ASC = atan2(-cos(RAMC), sin(RAMC)*cos(ε) + tan(φ)*sin(ε)) + 180°
+// The base atan2 gives the Descendant; adding 180° gives the Ascendant.
+function calcAscendant(lstDeg, latDeg, oblDeg) {
+  const lstR = rad(lstDeg);
+  const latR = rad(latDeg);
+  const oblR = rad(oblDeg);
+
+  const y = -Math.cos(lstR);
+  const x = Math.sin(lstR) * Math.cos(oblR) + Math.tan(latR) * Math.sin(oblR);
+  let asc = deg(Math.atan2(y, x));
+  asc = norm360(asc + 180); // flip from Descendant to Ascendant
+
+  return asc;
+}
+
+// Calculate Midheaven (MC) — proper Meeus formula with quadrant correction
+// MC ecliptic longitude = atan(tan(RAMC) / cos(obliquity))
+function calcMC(lstDeg, oblDeg) {
+  const oblR = rad(oblDeg);
+  const lstR = rad(lstDeg);
+
+  // RAMC = LST expressed as right ascension on the meridian
+  // Using atan for base value then correcting quadrant
+  let mc = deg(Math.atan(Math.tan(lstR) / Math.cos(oblR)));
+
+  // atan gives -90..+90, we need 0..360
+  // The MC must be in the same semi-circle as RAMC
+  // If cos(RAMC) < 0, MC is in the opposite half, so add 180°
+  if (Math.cos(lstR) < 0) {
+    mc += 180;
+  }
+  mc = norm360(mc);
+
+  return mc;
+}
+
+// Simplified Placidus house cusps (using semi-arc interpolation)
+// Returns array of 12 house cusp longitudes
+function calcHouseCusps(jd, latDeg, lonDeg) {
+  const obl = obliquity(jd);
+  const lst = localSiderealTime(jd, lonDeg);
+  const asc = calcAscendant(lst, latDeg, obl);
+  const mc = calcMC(lst, obl);
+
+  // For a simplified Placidus, we interpolate between the angles
+  // Houses: 1=ASC, 10=MC, 7=DSC, 4=IC
+  const dsc = norm360(asc + 180);
+  const ic = norm360(mc + 180);
+
+  // Interpolate intermediate cusps
+  // Upper hemisphere: MC -> ASC (houses 10,11,12,1)
+  // Lower hemisphere: IC -> DSC (houses 4,5,6,7)
+  function interpArc(from, to, fraction) {
+    let diff = to - from;
+    if (diff < 0) diff += 360;
+    return norm360(from + diff * fraction);
+  }
+
+  const cusps = new Array(12);
+  cusps[0] = asc;       // House 1 (ASC)
+  cusps[9] = mc;        // House 10 (MC)
+  cusps[6] = dsc;       // House 7 (DSC)
+  cusps[3] = ic;        // House 4 (IC)
+
+  // Houses 11, 12 (from MC to ASC)
+  cusps[10] = interpArc(mc, asc, 1/3);
+  cusps[11] = interpArc(mc, asc, 2/3);
+
+  // Houses 2, 3 (from ASC to IC)
+  cusps[1] = interpArc(asc, ic, 1/3);
+  cusps[2] = interpArc(asc, ic, 2/3);
+
+  // Houses 5, 6 (from IC to DSC)
+  cusps[4] = interpArc(ic, dsc, 1/3);
+  cusps[5] = interpArc(ic, dsc, 2/3);
+
+  // Houses 8, 9 (from DSC to MC)
+  cusps[7] = interpArc(dsc, mc, 1/3);
+  cusps[8] = interpArc(dsc, mc, 2/3);
+
+  return cusps;
+}
+
+// Build house cusps from known ASC and MC (used when user overrides rising sign)
+function calcHouseCuspsFromAngles(asc, mc) {
+  const dsc = norm360(asc + 180);
+  const ic = norm360(mc + 180);
+
+  function interpArc(from, to, fraction) {
+    let diff = to - from;
+    if (diff < 0) diff += 360;
+    return norm360(from + diff * fraction);
+  }
+
+  const cusps = new Array(12);
+  cusps[0] = asc;
+  cusps[9] = mc;
+  cusps[6] = dsc;
+  cusps[3] = ic;
+  cusps[10] = interpArc(mc, asc, 1/3);
+  cusps[11] = interpArc(mc, asc, 2/3);
+  cusps[1] = interpArc(asc, ic, 1/3);
+  cusps[2] = interpArc(asc, ic, 2/3);
+  cusps[4] = interpArc(ic, dsc, 1/3);
+  cusps[5] = interpArc(ic, dsc, 2/3);
+  cusps[7] = interpArc(dsc, mc, 1/3);
+  cusps[8] = interpArc(dsc, mc, 2/3);
+  return cusps;
+}
+
+// Determine which house a planet is in given house cusps
+function getHouse(planetLon, cusps) {
+  for (let i = 0; i < 12; i++) {
+    const next = (i + 1) % 12;
+    let start = cusps[i];
+    let end = cusps[next];
+    let plon = planetLon;
+
+    if (end < start) {
+      // Wraps around 0°
+      if (plon >= start || plon < end) return i + 1;
+    } else {
+      if (plon >= start && plon < end) return i + 1;
+    }
+  }
+  return 1; // fallback
+}
+
+// Financial house meanings
+const HOUSE_FINANCIAL = {
+  1: 0,    // Self — neutral
+  2: 1,    // Money, possessions — very financial
+  3: 0,    // Communication — neutral
+  4: 0,    // Home — neutral
+  5: 0.7,  // Speculation, gambling — financial
+  6: -0.3, // Work struggles
+  7: 0.3,  // Partnerships
+  8: 0.8,  // Other people's money, investments
+  9: 0.2,  // Expansion, foreign
+  10: 0.5, // Career, public status
+  11: 0.9, // Gains, profits, hopes
+  12: -0.5 // Losses, hidden enemies
+};
+
+// Aspect definitions: angle, orb, nature (+1 benefic, -1 malefic, 0 mixed)
+const ASPECTS = [
+  { name:'Conjunction', angle:0, orb:8, nature:0, symbol:'☌' },
+  { name:'Sextile', angle:60, orb:5, nature:1, symbol:'⚹' },
+  { name:'Square', angle:90, orb:7, nature:-1, symbol:'□' },
+  { name:'Trine', angle:120, orb:7, nature:1, symbol:'△' },
+  { name:'Opposition', angle:180, orb:8, nature:-1, symbol:'☍' },
+  { name:'Quincunx', angle:150, orb:3, nature:-1, symbol:'⚻' },
+];
+
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// Planetary day rulers (traditional)
+const DAY_RULERS = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+
+function rad(d) { return d * Math.PI / 180; }
+function deg(r) { return r * 180 / Math.PI; }
+function norm360(d) { return ((d % 360) + 360) % 360; }
+
+// Julian Day Number from date
+function toJD(year, month, day, hour=12) {
+  if (month <= 2) { year--; month += 12; }
+  const A = Math.floor(year / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + hour/24 + B - 1524.5;
+}
+
+function dateToJD(date) {
+  return toJD(date.getFullYear(), date.getMonth()+1, date.getDate(), date.getHours() + date.getMinutes()/60);
+}
+
+// Centuries from J2000.0
+function T(jd) { return (jd - 2451545.0) / 36525.0; }
+
+// Planetary longitude calculations
+// Sun: Meeus Ch.25 (accurate to ~0.01°)
+// Moon: ELP2000/Meeus Ch.47 (accurate to ~0.1°)
+// Planets: Keplerian orbits + geocentric conversion (accurate to ~1-3° for inner, ~0.5° for outer)
+
+function sunLong(jd) {
+  const t = T(jd);
+  const L0 = norm360(280.46646 + 36000.76983*t + 0.0003032*t*t);
+  const M = norm360(357.52911 + 35999.05029*t - 0.0001537*t*t);
+  const Mr = rad(M);
+  const C = (1.914602 - 0.004817*t - 0.000014*t*t)*Math.sin(Mr)
+          + (0.019993 - 0.000101*t)*Math.sin(2*Mr) + 0.000289*Math.sin(3*Mr);
+  const omega = 125.04 - 1934.136*t;
+  return norm360(L0 + C - 0.00569 - 0.00478*Math.sin(rad(omega)));
+}
+
+// Moon: full ELP2000 (Meeus Ch.47)
+function moonLong(jd) {
+  const t = T(jd);
+  const Lp=norm360(218.3164477+481267.88123421*t-0.0015786*t*t);
+  const D=norm360(297.8501921+445267.1114034*t-0.0018819*t*t);
+  const M=norm360(357.5291092+35999.0502909*t-0.0001536*t*t);
+  const Mp=norm360(134.9633964+477198.8675055*t+0.0087414*t*t);
+  const F=norm360(93.2720950+483202.0175233*t-0.0036539*t*t);
+  const A1=norm360(119.75+131.849*t), A2=norm360(53.09+479264.290*t);
+  const E=1-0.002516*t-0.0000074*t*t;
+  const terms=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
+    [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
+    [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+    [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],
+    [4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+    [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],
+    [2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],
+    [0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],
+    [2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],
+    [2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700]];
+  let sumL=0;
+  for(const[d,m,mp,f,c]of terms){
+    let ec=1;if(Math.abs(m)===1)ec=E;if(Math.abs(m)===2)ec=E*E;
+    sumL+=c*ec*Math.sin(rad(d*D+m*M+mp*Mp+f*F));
+  }
+  sumL+=3958*Math.sin(rad(A1))+1962*Math.sin(rad(Lp-F))+318*Math.sin(rad(A2));
+  return norm360(Lp+sumL/1000000);
+}
+
+// ===== KEPLERIAN HELIOCENTRIC + GEOCENTRIC ENGINE =====
+
+function earthR(jd) {
+  const t = T(jd);
+  const M = rad(norm360(357.52911 + 35999.05029*t));
+  return 1.000001018 * (1 - 0.016708634*Math.cos(M) - 0.000139589*Math.cos(2*M));
+}
+
+function solveKepler(Mdeg, e) {
+  let E = rad(Mdeg);
+  for (let i = 0; i < 30; i++) {
+    const dE = (E - e * Math.sin(E) - rad(Mdeg)) / (1 - e * Math.cos(E));
+    E -= dE; if (Math.abs(dE) < 1e-10) break;
+  }
+  return E; // radians
+}
+
+// Compute heliocentric ecliptic longitude using Keplerian elements
+// then convert to geocentric using Earth's position from our accurate Sun
+function planetGeoLon(meanL, periLon, a, e, jd) {
+  const M = norm360(meanL - periLon);
+  const E = solveKepler(M, e);
+  const v = 2 * deg(Math.atan2(Math.sqrt(1+e)*Math.sin(E/2), Math.sqrt(1-e)*Math.cos(E/2)));
+  const r = a * (1 - e * Math.cos(E));
+  const hLon = norm360(v + periLon);
+  
+  // Geocentric conversion
+  const eLon = norm360(sunLong(jd) + 180); // Earth heliocentric longitude
+  const R = earthR(jd);
+  const x = r*Math.cos(rad(hLon)) - R*Math.cos(rad(eLon));
+  const y = r*Math.sin(rad(hLon)) - R*Math.sin(rad(eLon));
+  return norm360(deg(Math.atan2(y, x)));
+}
+
+// Planet mean longitudes and orbital elements
+// Using Meeus "Astronomical Algorithms" Table 31.a with full rates
+function mercuryLong(jd) {
+  const t = T(jd);
+  const L = norm360(252.250906 + 149472.6746358*t);
+  const pi = norm360(77.45612 + 0.15940*t);
+  return planetGeoLon(L, pi, 0.387098, 0.205636, jd);
+}
+
+function venusLong(jd) {
+  const t = T(jd);
+  const L = norm360(181.979801 + 58517.8156760*t);
+  const pi = norm360(131.56371 + 0.00268*t);
+  return planetGeoLon(L, pi, 0.723330, 0.006773, jd);
+}
+
+function marsLong(jd) {
+  const t = T(jd);
+  const L = norm360(355.433275 + 19140.2993313*t);
+  const pi = norm360(336.06023 + 0.44441*t);
+  return planetGeoLon(L, pi, 1.523679, 0.093400, jd);
+}
+
+function jupiterLong(jd) {
+  const t = T(jd);
+  const L = norm360(34.351484 + 3034.9056746*t);
+  const pi = norm360(14.33131 + 0.21253*t);
+  // Jupiter-Saturn great inequality perturbation
+  const Ms = norm360(50.077 + 1222.114*t - (93.057 + 0.542*t));
+  const M = norm360(L - pi);
+  const V = 2*M - 5*Ms - 67.6;
+  const dL = -0.332*Math.sin(rad(V)) - 0.056*Math.sin(rad(2*V-21)) + 0.042*Math.sin(rad(V+21));
+  const Ladj = norm360(L + dL);
+  return planetGeoLon(Ladj, pi, 5.20260, 0.048386, jd);
+}
+
+function saturnLong(jd) {
+  const t = T(jd);
+  const L = norm360(50.077471 + 1222.1137943*t);
+  const pi = norm360(93.05678 + 0.54180*t);
+  const Mj = norm360(34.351 + 3034.906*t - (14.331 + 0.213*t));
+  const M = norm360(L - pi);
+  const V = 2*Mj - 5*M - 67.6;
+  const dL = 0.812*Math.sin(rad(V)) - 0.229*Math.cos(rad(2*Mj-4*M-2)) + 0.119*Math.sin(rad(Mj-2*M-3));
+  const Ladj = norm360(L + dL);
+  return planetGeoLon(Ladj, pi, 9.55490, 0.055382, jd);
+}
+
+function uranusLong(jd) {
+  const t = T(jd);
+  const L = norm360(314.055005 + 428.4669983*t);
+  const pi = norm360(170.95428 + 0.40805*t);
+  return planetGeoLon(L, pi, 19.21845, 0.047257, jd);
+}
+
+function neptuneLong(jd) {
+  const t = T(jd);
+  const L = norm360(304.348665 + 218.4862002*t);
+  const pi = norm360(44.96476 - 0.32241*t);
+  return planetGeoLon(L, pi, 30.11039, 0.008591, jd);
+}
+
+function plutoLong(jd) {
+  const t = T(jd);
+  const L = norm360(238.929 + 144.9600*t);
+  const pi = 224.069;
+  return planetGeoLon(L, pi, 39.482, 0.2488, jd);
+}
+
+function getPlanetaryPositionsLocal(jd) {
+  return {
+    Sun: sunLong(jd),
+    Moon: moonLong(jd),
+    Mercury: mercuryLong(jd),
+    Venus: venusLong(jd),
+    Mars: marsLong(jd),
+    Jupiter: jupiterLong(jd),
+    Saturn: saturnLong(jd),
+    Uranus: uranusLong(jd),
+    Neptune: neptuneLong(jd),
+    Pluto: plutoLong(jd)
+  };
+}
+
+function getSign(lon) {
+  return Math.floor(lon / 30);
+}
+
+function getDegInSign(lon) {
+  return lon % 30;
+}
+
+// Check Mercury retrograde (simplified: when Mercury's daily motion is < 0)
+function isMercuryRetrograde(jd) {
+  const m1 = mercuryLong(jd);
+  const m2 = mercuryLong(jd + 1);
+  let diff = m2 - m1;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  return diff < 0;
+}
+
+// Get aspects between transit positions and natal positions
+function getAspects(transitPositions, natalPositions) {
+  const aspects = [];
+  for (const tp of PLANETS) {
+    for (const np of PLANETS) {
+      if (tp === np && tp === 'Moon') continue;
+      const diff = Math.abs(transitPositions[tp] - natalPositions[np]);
+      const angle = diff > 180 ? 360 - diff : diff;
+      for (const asp of ASPECTS) {
+        const orb = Math.abs(angle - asp.angle);
+        if (orb <= asp.orb) {
+          const strength = 1 - (orb / asp.orb);
+          // Determine natal house of the natal planet
+          let natalHouse = null;
+          if (state.natalCusps) {
+            natalHouse = getHouse(natalPositions[np], state.natalCusps);
+          }
+          // Boost financial impact if natal planet is in 2nd, 5th, or 8th house
+          let houseMultiplier = 1.0;
+          if (natalHouse === 2 || natalHouse === 5 || natalHouse === 8) {
+            houseMultiplier = 1.6; // 60% boost for financial houses
+          } else if (natalHouse === 11 || natalHouse === 10) {
+            houseMultiplier = 1.3; // 30% boost for gains/career
+          }
+
+          // Transit house
+          let transitHouse = null;
+          if (state.natalCusps) {
+            transitHouse = getHouse(transitPositions[tp], state.natalCusps);
+          }
+
+          aspects.push({
+            transit: tp,
+            natal: np,
+            aspect: asp,
+            orb: orb.toFixed(1),
+            strength,
+            financialImpact: asp.nature * strength * (FINANCIAL_WEIGHT[tp] + FINANCIAL_WEIGHT[np]) / 2 * houseMultiplier,
+            transitSign: getSign(transitPositions[tp]),
+            natalSign: getSign(natalPositions[np]),
+            transitDeg: getDegInSign(transitPositions[tp]),
+            natalDeg: getDegInSign(natalPositions[np]),
+            natalHouse,
+            transitHouse
+          });
+        }
+      }
+    }
+  }
+  return aspects;
+}
+
+// Score a day based on all factors
+function scoreDay(date, natalPositions, natalJD) {
+  const transitPositions = getPlanetaryPositionsForDate(date);
+  const aspects = getAspects(transitPositions, natalPositions);
+
+  const transitCusps = state.natalCusps;
+
+  let raw = 0; // raw impact score, can be any range
+
+  // Sum aspect impacts (main driver)
+  for (const a of aspects) {
+    raw += a.financialImpact * 10;
+  }
+
+  // Mercury retrograde penalty
+  if (isMercuryRetrogradeCached(date)) {
+    raw -= 5;
+  }
+
+  // Day ruler harmony
+  const dayOfWeek = date.getDay();
+  const ruler = DAY_RULERS[dayOfWeek];
+  const natalRulerSign = getSign(natalPositions[ruler]);
+  const transitRulerSign = getSign(transitPositions[ruler]);
+  const signDiff = Math.abs(natalRulerSign - transitRulerSign);
+  if (signDiff === 4 || signDiff === 8) raw += 4;
+  if (signDiff === 2 || signDiff === 10) raw += 2.5;
+
+  // ===== HOUSE-BASED SCORING (using natal Placidus cusps) =====
+
+  const jupHouse = getHouse(transitPositions.Jupiter, transitCusps);
+  raw += (HOUSE_FINANCIAL[jupHouse] || 0) * 6;
+
+  const venHouse = getHouse(transitPositions.Venus, transitCusps);
+  raw += (HOUSE_FINANCIAL[venHouse] || 0) * 4;
+
+  const satHouse = getHouse(transitPositions.Saturn, transitCusps);
+  if ((HOUSE_FINANCIAL[satHouse] || 0) < 0) raw += HOUSE_FINANCIAL[satHouse] * 4;
+  if ([6,8,12].includes(satHouse)) raw -= 2;
+
+  const marsHouse = getHouse(transitPositions.Mars, transitCusps);
+  if (marsHouse === 2 || marsHouse === 8) raw -= 1.5;
+
+  // Transit to natal Ascendant aspects
+  const ascDiff = Math.abs(transitPositions.Jupiter - state.natalAsc);
+  const ascAngle = ascDiff > 180 ? 360 - ascDiff : ascDiff;
+  if (ascAngle < 8) raw += 4;
+  const satAscDiff = Math.abs(transitPositions.Saturn - state.natalAsc);
+  const satAscAngle = satAscDiff > 180 ? 360 - satAscDiff : satAscDiff;
+  if (satAscAngle < 8) raw -= 3;
+
+  // Transit to natal MC aspects
+  const mcDiff = Math.abs(transitPositions.Jupiter - state.natalMC);
+  const mcAngle = mcDiff > 180 ? 360 - mcDiff : mcDiff;
+  if (mcAngle < 8) raw += 5;
+  const satMcDiff = Math.abs(transitPositions.Saturn - state.natalMC);
+  const satMcAngle = satMcDiff > 180 ? 360 - satMcDiff : satMcDiff;
+  if (satMcAngle < 8) raw -= 4;
+
+  // Moon phase influence
+  const moonSunDiff = norm360(transitPositions.Moon - transitPositions.Sun);
+  if (moonSunDiff < 15 || moonSunDiff > 345) raw -= 2;
+  if (moonSunDiff > 165 && moonSunDiff < 195) raw += 2;
+  if ((moonSunDiff > 80 && moonSunDiff < 100) || (moonSunDiff > 260 && moonSunDiff < 280)) raw -= 1.5;
+
+  return {
+    rawScore: raw,
+    aspects: aspects.sort((a,b) => Math.abs(b.financialImpact) - Math.abs(a.financialImpact)).slice(0, 8),
+    mercuryRetrograde: isMercuryRetrogradeCached(date),
+    transitPositions,
+    moonPhase: moonSunDiff,
+    houses: { Jupiter: jupHouse, Venus: venHouse, Saturn: satHouse, Mars: marsHouse }
+  };
+}
+
+// =============================================
+// GAUSSIAN NORMALIZATION
+// Collect all raw scores for a period, then map to
+// a bell curve so ratings distribute naturally:
+//   ~10% Excellent, ~20% Good, ~40% Neutral, ~20% Caution, ~10% Avoid
+// =============================================
+
+function normalizeScores(dayDataArray) {
+  const raws = dayDataArray.map(d => d.rawScore);
+  const n = raws.length;
+  if (n === 0) return dayDataArray;
+
+  // Compute mean and standard deviation
+  const mean = raws.reduce((a, b) => a + b, 0) / n;
+  const variance = raws.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+  const stddev = Math.sqrt(variance) || 1; // avoid division by zero
+
+  return dayDataArray.map(d => {
+    // Z-score: how many stddevs from the mean
+    const z = (d.rawScore - mean) / stddev;
+
+    // Map z-score to 0-100 using cumulative normal distribution (probit)
+    // Approximation of the CDF using a logistic function that closely matches Gaussian CDF
+    const cdf = 1 / (1 + Math.exp(-1.7 * z));
+    const score = Math.max(1, Math.min(99, cdf * 100));
+
+    // Rating thresholds tuned for bell-curve distribution:
+    // ~12% Excellent, ~20% Good, ~36% Neutral, ~20% Caution, ~12% Avoid
+    let rating;
+    if (score >= 84) rating = 5;       // top ~12%
+    else if (score >= 63) rating = 4;  // next ~20%
+    else if (score >= 37) rating = 3;  // middle ~36%
+    else if (score >= 16) rating = 2;  // next ~20%
+    else rating = 1;                   // bottom ~12%
+
+    return {
+      ...d,
+      score: Math.round(score),
+      rating
+    };
+  });
+}
+
+const RATING_LABELS = { 5:'Excellent', 4:'Good', 3:'Neutral', 2:'Caution', 1:'Avoid' };
+const RATING_ADVICE = {
+  5: 'Strong planetary support for financial ventures. Favorable for bold moves.',
+  4: 'Positive cosmic winds. Good for calculated investments.',
+  3: 'Mixed signals. Proceed with careful analysis.',
+  2: 'Challenging aspects active. Hedge positions, avoid new exposure.',
+  1: 'Heavy malefic transits. Best to stay on the sidelines today.'
+};
+
+// =============================================
+// APP STATE
+// =============================================
+let state = {
+  birthdate: null,
+  birthtime: null,
+  birthLat: null,
+  birthLon: null,
+  birthUtcOff: null,
+  birthCity: null,
+  natalPositions: null,
+  natalJD: null,
+  natalCusps: null,
+  natalAsc: null,
+  natalMC: null,
+  currentMonth: new Date().getMonth(),
+  currentYear: new Date().getFullYear(),
+  currentWeekStart: null,
+  view: 'month',
+  monthData: {}
+};
+
+async function generateCalendar() {
+  const bd = document.getElementById('birthdate').value;
+  const bt = document.getElementById('birthtime').value || '12:00';
+  if (!bd) return alert('Please enter your date of birth');
+  if (!selectedCity) return alert('Please select your city of birth');
+
+  const [y,m,d] = bd.split('-').map(Number);
+  const [hh,mm] = bt.split(':').map(Number);
+
+  // Convert local birth time to UT for astronomical calculations
+  const localHour = hh + mm/60;
+  const isDST = document.getElementById('dstCheck').checked;
+  const utcOffset = selectedCity.utcOff + (isDST ? 1 : 0);
+  let utHour = localHour - utcOffset;
+  let utDay = d, utMonth = m, utYear = y;
+
+  // Handle day boundary rollover
+  if (utHour < 0) {
+    utHour += 24;
+    utDay -= 1;
+    if (utDay < 1) {
+      utMonth -= 1;
+      if (utMonth < 1) { utMonth = 12; utYear -= 1; }
+      utDay = new Date(utYear, utMonth, 0).getDate();
+    }
+  } else if (utHour >= 24) {
+    utHour -= 24;
+    utDay += 1;
+    const dim = new Date(utYear, utMonth, 0).getDate();
+    if (utDay > dim) {
+      utDay = 1;
+      utMonth += 1;
+      if (utMonth > 12) { utMonth = 1; utYear += 1; }
+    }
+  }
+
+  state.birthdate = new Date(y, m-1, d, hh, mm);
+  state.birthLat = selectedCity.lat;
+  state.birthLon = selectedCity.lon;
+  state.birthUtcOff = selectedCity.utcOff;
+  state.birthCity = selectedCity;
+  state.monthData = {};
+
+  // Show loading state
+  document.querySelector('.btn-generate').textContent = 'Consulting the stars...';
+  document.querySelector('.btn-generate').disabled = true;
+
+  try {
+    // ===== FETCH FROM SWISS EPHEMERIS API =====
+    const natalData = await fetchNatalChart(utYear, utMonth, utDay, Math.floor(utHour), Math.round((utHour % 1) * 60), selectedCity.lat, selectedCity.lon);
+
+    if (natalData) {
+      // Use Swiss Ephemeris data (sub-arcsecond precision!)
+      state.natalJD = natalData.jd;
+
+      // Convert API positions to simple {Planet: longitude} format
+      state.natalPositions = {};
+      for (const [name, p] of Object.entries(natalData.positions)) {
+        state.natalPositions[name] = p.lon;
+      }
+
+      state.natalAsc = natalData.houses.ascendant;
+      state.natalMC = natalData.houses.mc;
+      // Convert 1-indexed house array to 0-indexed
+      state.natalCusps = natalData.houses.cusps.slice(0, 12);
+
+      // Pre-fetch 3 months of transit data for the calendar
+      const today = new Date();
+      const fetchStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      await fetchTransitRange(fetchStart.getFullYear(), fetchStart.getMonth() + 1, 1, 120);
+
+      console.log('✓ Using Swiss Ephemeris (sub-arcsecond precision)');
+    } else {
+      // Fallback to local calculations
+      console.log('⚠ Falling back to local ephemeris calculations');
+      state.natalJD = toJD(utYear, utMonth, utDay, utHour);
+      state.natalPositions = getPlanetaryPositionsLocal(state.natalJD);
+
+      const obl = obliquity(state.natalJD);
+      const lst = localSiderealTime(state.natalJD, state.birthLon);
+      state.natalAsc = calcAscendant(lst, state.birthLat, obl);
+      state.natalMC = calcMC(lst, obl);
+      state.natalCusps = calcHouseCusps(state.natalJD, state.birthLat, state.birthLon);
+    }
+  } catch (e) {
+    console.error('API error, using local calculations:', e);
+    state.natalJD = toJD(utYear, utMonth, utDay, utHour);
+    state.natalPositions = getPlanetaryPositionsLocal(state.natalJD);
+    const obl = obliquity(state.natalJD);
+    const lst = localSiderealTime(state.natalJD, state.birthLon);
+    state.natalAsc = calcAscendant(lst, state.birthLat, obl);
+    state.natalMC = calcMC(lst, obl);
+    state.natalCusps = calcHouseCusps(state.natalJD, state.birthLat, state.birthLon);
+  }
+
+  // Check for rising sign override (applies regardless of API/local)
+  const risingOverride = document.getElementById('risingOverride').value;
+  if (risingOverride !== '') {
+    const overrideSignIdx = parseInt(risingOverride);
+    const overrideAsc = overrideSignIdx * 30 + 15;
+    const obl = obliquity(state.natalJD);
+
+    let minErr = 999, bestLstBrute = 0;
+    for (let testLst = 0; testLst < 360; testLst += 0.25) {
+      const testAsc = calcAscendant(testLst, state.birthLat, obl);
+      let err = Math.abs(norm360(testAsc - overrideAsc));
+      if (err > 180) err = 360 - err;
+      if (err < minErr) { minErr = err; bestLstBrute = testLst; }
+    }
+    for (let testLst = bestLstBrute - 0.5; testLst < bestLstBrute + 0.5; testLst += 0.01) {
+      const testAsc = calcAscendant(norm360(testLst), state.birthLat, obl);
+      let err = Math.abs(norm360(testAsc - overrideAsc));
+      if (err > 180) err = 360 - err;
+      if (err < minErr) { minErr = err; bestLstBrute = testLst; }
+    }
+
+    state.natalAsc = overrideAsc;
+    state.natalMC = calcMC(norm360(bestLstBrute), obl);
+    state.natalCusps = calcHouseCuspsFromAngles(overrideAsc, state.natalMC);
+  }
+
+  // Set current week to this week's Monday
+  const today = new Date();
+  const dayOff = (today.getDay() + 6) % 7;
+  state.currentWeekStart = new Date(today);
+  state.currentWeekStart.setDate(today.getDate() - dayOff);
+
+  // Populate profile
+  const sunSign = getSign(state.natalPositions.Sun);
+  const moonSign = getSign(state.natalPositions.Moon);
+  const ascSign = getSign(state.natalAsc);
+  const ascOverridden = risingOverride !== '';
+  document.getElementById('signIcon').textContent = SIGN_SYMBOLS[sunSign];
+  document.getElementById('signName').textContent = `${SIGNS[sunSign]} Sun · ${SIGN_SYMBOLS[moonSign]} ${SIGNS[moonSign]} Moon · ${SIGN_SYMBOLS[ascSign]} ${SIGNS[ascSign]} Rising${ascOverridden ? ' ✓' : ''}`;
+  document.getElementById('signDates').textContent = `Born ${state.birthdate.toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})} · ${selectedCity.name}, ${selectedCity.country}${isDST ? ' (DST)' : ''} · MC in ${SIGNS[getSign(state.natalMC)]}`;
+
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('dashboard').classList.add('active');
+
+  // Restore button
+  document.querySelector('.btn-generate').textContent = 'Reveal Your Calendar';
+  document.querySelector('.btn-generate').disabled = false;
+
+  renderView();
+}
+
+function getMonthData(year, month) {
+  const key = `${year}-${month}`;
+  if (state.monthData[key]) return state.monthData[key];
+
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+
+  // Also score surrounding months for better normalization context
+  // This prevents edge-month distortions
+  const contextDays = [];
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const prevYear = month === 0 ? year - 1 : year;
+  const nextMonth = month === 11 ? 0 : month + 1;
+  const nextYear = month === 11 ? year + 1 : year;
+
+  const prevDaysInMonth = new Date(prevYear, prevMonth+1, 0).getDate();
+  for (let d = 1; d <= prevDaysInMonth; d++) {
+    contextDays.push({ date: new Date(prevYear, prevMonth, d, 12), day: d, _ctx: true, ...scoreDay(new Date(prevYear, prevMonth, d, 12), state.natalPositions, state.natalJD) });
+  }
+
+  const mainDays = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d, 12);
+    mainDays.push({ date, day: d, ...scoreDay(date, state.natalPositions, state.natalJD) });
+  }
+
+  const nextDaysInMonth = new Date(nextYear, nextMonth+1, 0).getDate();
+  for (let d = 1; d <= nextDaysInMonth; d++) {
+    contextDays.push({ date: new Date(nextYear, nextMonth, d, 12), day: d, _ctx: true, ...scoreDay(new Date(nextYear, nextMonth, d, 12), state.natalPositions, state.natalJD) });
+  }
+
+  // Normalize using all 3 months of context for stable Gaussian
+  const allDays = [...contextDays, ...mainDays];
+  const normalized = normalizeScores(allDays);
+
+  // Extract just the current month's days
+  const days = normalized.filter(d => !d._ctx);
+
+  state.monthData[key] = days;
+  return days;
+}
+
+function renderView() {
+  if (state.view === 'month') renderMonth();
+  else renderWeek();
+}
+
+function renderMonth() {
+  const year = state.currentYear;
+  const month = state.currentMonth;
+  const days = getMonthData(year, month);
+  const firstDay = new Date(year, month, 1).getDay();
+
+  document.getElementById('monthLabel').textContent = `${MONTHS[month]} ${year}`;
+
+  // Summary
+  const avg = days.reduce((s,d) => s+d.score, 0) / days.length;
+  const best = days.reduce((a,b) => a.score > b.score ? a : b);
+  const worst = days.reduce((a,b) => a.score < b.score ? a : b);
+  const greenDays = days.filter(d => d.rating >= 4).length;
+  const redDays = days.filter(d => d.rating <= 2).length;
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-card">
+      <div class="label">Month Rating</div>
+      <div class="value" style="color:${avg>=58?'var(--light-green)':avg>=42?'var(--yellow)':'var(--orange)'}">${avg.toFixed(0)}/100</div>
+      <div class="detail">${avg >= 58 ? 'Favorable month' : avg >= 42 ? 'Mixed month' : 'Challenging month'}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Best Day</div>
+      <div class="value" style="color:var(--dark-green)">${MONTHS[month].slice(0,3)} ${best.day}</div>
+      <div class="detail">Score: ${best.score.toFixed(0)}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Worst Day</div>
+      <div class="value" style="color:var(--red)">${MONTHS[month].slice(0,3)} ${worst.day}</div>
+      <div class="detail">Score: ${worst.score.toFixed(0)}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Trading Windows</div>
+      <div class="value" style="color:var(--gold)">${greenDays} <span style="font-size:14px;color:var(--text-dim)">good</span> · ${redDays} <span style="font-size:14px;color:var(--text-dim)">avoid</span></div>
+      <div class="detail">${days.filter(d=>d.mercuryRetrograde).length > 0 ? '☿℞ Mercury Retrograde Active' : '☿ Mercury Direct'}</div>
+    </div>
+  `;
+
+  // Calendar grid
+  let html = '<div class="calendar-grid">';
+  for (const d of DAYS) html += `<div class="cal-header">${d}</div>`;
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+
+  const today = new Date();
+  for (const d of days) {
+    const isToday = d.date.toDateString() === today.toDateString();
+    const ruler = PLANET_GLYPHS[DAY_RULERS[d.date.getDay()]];
+    html += `<div class="cal-day rating-${d.rating} ${isToday?'today':''}" onclick="showDayDetail(${year},${month},${d.day})">
+      <span class="day-num">${d.day}</span>
+      <span class="day-planet">${ruler}${d.mercuryRetrograde?'℞':''}</span>
+      <span class="day-score">${RATING_LABELS[d.rating]}</span>
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('calendarContainer').innerHTML = html;
+  document.getElementById('dayDetail').classList.remove('active');
+  document.getElementById('transitsPanel').style.display = 'none';
+}
+
+function renderWeek() {
+  const ws = state.currentWeekStart;
+  const endDate = new Date(ws);
+  endDate.setDate(ws.getDate() + 6);
+  document.getElementById('monthLabel').textContent = `${ws.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${endDate.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+
+  // Score 5 weeks of context (2 before, current, 2 after) for stable normalization
+  const contextStart = new Date(ws);
+  contextStart.setDate(ws.getDate() - 14);
+  const allDays = [];
+  for (let i = 0; i < 35; i++) {
+    const d = new Date(contextStart);
+    d.setDate(contextStart.getDate() + i);
+    const isThisWeek = (i >= 14 && i < 21);
+    allDays.push({ date: d, _ctx: !isThisWeek, ...scoreDay(d, state.natalPositions, state.natalJD) });
+  }
+  const normalized = normalizeScores(allDays);
+  const days = normalized.filter(d => !d._ctx);
+
+  const avg = days.reduce((s,d) => s+d.score, 0) / 7;
+  const best = days.reduce((a,b) => a.score > b.score ? a : b);
+  const greenDays = days.filter(d => d.rating >= 4).length;
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-card">
+      <div class="label">Week Rating</div>
+      <div class="value" style="color:${avg>=58?'var(--light-green)':avg>=42?'var(--yellow)':'var(--orange)'}">${avg.toFixed(0)}/100</div>
+      <div class="detail">${avg >= 58 ? 'Favorable week' : avg >= 42 ? 'Mixed week' : 'Challenging week'}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Best Day</div>
+      <div class="value" style="color:var(--dark-green)">${best.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div>
+      <div class="detail">Score: ${best.score.toFixed(0)}</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Green Days</div>
+      <div class="value" style="color:var(--gold)">${greenDays} of 7</div>
+      <div class="detail">Good for trading</div>
+    </div>
+  `;
+
+  const today = new Date();
+  let html = '<div class="weekly-strip">';
+  for (const d of days) {
+    const isToday = d.date.toDateString() === today.toDateString();
+    html += `<div class="week-block rating-${d.rating}" style="cursor:pointer;${isToday?'box-shadow:0 0 12px rgba(201,168,76,0.3);':''}" onclick="showDayDetail(${d.date.getFullYear()},${d.date.getMonth()},${d.date.getDate()})">
+      <div class="wday">${DAYS[d.date.getDay()]}</div>
+      <div class="wdate">${d.date.getDate()}</div>
+      <div class="wlabel">${RATING_LABELS[d.rating]}</div>
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('calendarContainer').innerHTML = html;
+}
+
+function showDayDetail(year, month, day) {
+  const date = new Date(year, month, day, 12);
+
+  // Score this day plus surrounding 30 days for normalization context
+  const contextStart = new Date(date);
+  contextStart.setDate(date.getDate() - 15);
+  const allDays = [];
+  let targetIdx = -1;
+  for (let i = 0; i < 31; i++) {
+    const d = new Date(contextStart);
+    d.setDate(contextStart.getDate() + i);
+    allDays.push({ date: d, ...scoreDay(d, state.natalPositions, state.natalJD) });
+    if (d.toDateString() === date.toDateString()) targetIdx = allDays.length - 1;
+  }
+  const normalized = normalizeScores(allDays);
+  const data = normalized[targetIdx];
+
+  const detail = document.getElementById('dayDetail');
+  const dateStr = date.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  let aspectsHTML = '';
+  for (const a of data.aspects) {
+    const nature = a.financialImpact > 0.1 ? 'benefic' : a.financialImpact < -0.1 ? 'malefic' : 'neutral';
+    const tSign = SIGNS[a.transitSign];
+    const nSign = SIGNS[a.natalSign];
+    const tDeg = Math.floor(a.transitDeg);
+    const nDeg = Math.floor(a.natalDeg);
+
+    // Build house annotation for natal planet
+    let houseNote = '';
+    if (a.natalHouse) {
+      const isFinancialHouse = [2,5,8].includes(a.natalHouse);
+      const houseLabel = a.natalHouse === 2 ? '2nd · Money' : a.natalHouse === 5 ? '5th · Speculation' : a.natalHouse === 8 ? '8th · Investments' : a.natalHouse === 10 ? '10th · Career' : a.natalHouse === 11 ? '11th · Gains' : `${a.natalHouse}${['st','nd','rd'][a.natalHouse-1]||'th'} House`;
+      houseNote = `<span class="aspect-house-note ${isFinancialHouse?'financial':''}">${houseLabel}</span>`;
+    }
+
+    aspectsHTML += `<li>
+      <div class="aspect-main">
+        <span class="aspect-tag ${nature}">${nature}</span>
+        <span class="aspect-desc">
+          <span class="transit-label">Transiting ${PLANET_GLYPHS[a.transit]} ${a.transit}</span>
+          <span class="sign-label"> in ${SIGN_SYMBOLS[a.transitSign]} ${tSign} ${tDeg}°</span>
+          <span class="aspect-name-inline"> ${a.aspect.name.toLowerCase()} </span>
+          <span class="natal-label">Natal ${PLANET_GLYPHS[a.natal]} ${a.natal}</span>
+          <span class="sign-label"> in ${SIGN_SYMBOLS[a.natalSign]} ${nSign} ${nDeg}°</span>
+          ${houseNote}
+        </span>
+      </div>
+      <div class="aspect-meta">
+        ${a.aspect.symbol} ${a.aspect.name} · orb ${a.orb}° · strength ${Math.round(a.strength * 100)}%${a.transitHouse ? ' · transiting through natal ' + a.transitHouse + (['st','nd','rd'][a.transitHouse-1]||'th') + ' house' : ''}
+      </div>
+    </li>`;
+  }
+
+  // Moon phase name
+  const mp = data.moonPhase;
+  let moonPhase = mp < 45 ? 'New Moon 🌑' : mp < 90 ? 'Waxing Crescent 🌒' : mp < 135 ? 'First Quarter 🌓' : mp < 180 ? 'Waxing Gibbous 🌔' : mp < 225 ? 'Full Moon 🌕' : mp < 270 ? 'Waning Gibbous 🌖' : mp < 315 ? 'Last Quarter 🌗' : 'Waning Crescent 🌘';
+
+  // Financial houses context
+  let finHouseHTML = '';
+  if (state.natalCusps) {
+    const h2sign = getSign(state.natalCusps[1]);
+    const h5sign = getSign(state.natalCusps[4]);
+    const h8sign = getSign(state.natalCusps[7]);
+    // Which natal planets sit in these houses
+    const natalIn2 = PLANETS.filter(p => getHouse(state.natalPositions[p], state.natalCusps) === 2);
+    const natalIn5 = PLANETS.filter(p => getHouse(state.natalPositions[p], state.natalCusps) === 5);
+    const natalIn8 = PLANETS.filter(p => getHouse(state.natalPositions[p], state.natalCusps) === 8);
+    // What transiting planets are currently in those houses
+    const tp = data.transitPositions;
+    const transitIn2 = PLANETS.filter(p => getHouse(tp[p], state.natalCusps) === 2);
+    const transitIn5 = PLANETS.filter(p => getHouse(tp[p], state.natalCusps) === 5);
+    const transitIn8 = PLANETS.filter(p => getHouse(tp[p], state.natalCusps) === 8);
+
+    function fmtPlanets(arr) { return arr.length ? arr.map(p => PLANET_GLYPHS[p]).join(' ') : '—'; }
+    function fmtTransits(arr) { return arr.length ? arr.map(p => PLANET_GLYPHS[p] + ' ' + p).join(', ') : 'none'; }
+
+    finHouseHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;margin-top:8px">
+      <div style="padding:10px;background:var(--bg-elevated);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:4px">2ND HOUSE · Money</div>
+        <div style="font-size:13px;color:var(--text)">${SIGN_SYMBOLS[h2sign]} ${SIGNS[h2sign]} cusp</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">Natal: ${fmtPlanets(natalIn2)}</div>
+        <div style="font-size:11px;color:${transitIn2.length?'var(--gold)':'var(--text-dim)'};margin-top:2px">Transit: ${fmtTransits(transitIn2)}</div>
+      </div>
+      <div style="padding:10px;background:var(--bg-elevated);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:4px">5TH HOUSE · Speculation</div>
+        <div style="font-size:13px;color:var(--text)">${SIGN_SYMBOLS[h5sign]} ${SIGNS[h5sign]} cusp</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">Natal: ${fmtPlanets(natalIn5)}</div>
+        <div style="font-size:11px;color:${transitIn5.length?'var(--gold)':'var(--text-dim)'};margin-top:2px">Transit: ${fmtTransits(transitIn5)}</div>
+      </div>
+      <div style="padding:10px;background:var(--bg-elevated);border-radius:8px;border:1px solid var(--border)">
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:4px">8TH HOUSE · Investments</div>
+        <div style="font-size:13px;color:var(--text)">${SIGN_SYMBOLS[h8sign]} ${SIGNS[h8sign]} cusp</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">Natal: ${fmtPlanets(natalIn8)}</div>
+        <div style="font-size:11px;color:${transitIn8.length?'var(--gold)':'var(--text-dim)'};margin-top:2px">Transit: ${fmtTransits(transitIn8)}</div>
+      </div>
+    </div>`;
+  }
+
+  detail.innerHTML = `
+    <h3>${dateStr} · Score: ${data.score.toFixed(0)}/100 <span class="aspect-tag ${data.rating>=4?'benefic':data.rating<=2?'malefic':'neutral'}" style="margin-left:8px">${RATING_LABELS[data.rating]}</span></h3>
+    <p style="color:var(--text-dim);margin-bottom:16px;font-size:14px;line-height:1.6">${RATING_ADVICE[data.rating]}</p>
+    <p style="color:var(--text-dim);margin-bottom:12px;font-size:13px">${moonPhase}${data.mercuryRetrograde ? ' · ☿℞ Mercury Retrograde — avoid signing contracts or starting new ventures' : ''}</p>
+    <p style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold-dim);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase">Your Financial Houses</p>
+    ${finHouseHTML}
+    <p style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold-dim);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase">Key Transit Aspects</p>
+    <ul class="aspect-list">${aspectsHTML || '<li style="color:var(--text-dim)">No major aspects today</li>'}</ul>
+  `;
+  detail.classList.add('active');
+
+  // Show transits
+  const tp = data.transitPositions;
+  let transitHTML = `<h3>Current Planetary Transits</h3>
+    <div class="transit-row" style="border-bottom:1px solid rgba(201,168,76,0.15);padding-bottom:12px;margin-bottom:8px">
+      <span class="transit-planet">⬆</span>
+      <span class="transit-sign" style="color:var(--gold-bright)">Ascendant: ${SIGN_SYMBOLS[getSign(state.natalAsc)]} ${SIGNS[getSign(state.natalAsc)]} ${Math.floor(getDegInSign(state.natalAsc))}°</span>
+      <span class="transit-deg"></span>
+      <span class="transit-house" style="color:var(--gold-dim)">MC: ${SIGN_SYMBOLS[getSign(state.natalMC)]} ${SIGNS[getSign(state.natalMC)]} ${Math.floor(getDegInSign(state.natalMC))}°</span>
+    </div>`;
+  for (const p of PLANETS) {
+    const lon = tp[p];
+    const sign = getSign(lon);
+    const degS = getDegInSign(lon);
+    const house = getHouse(lon, state.natalCusps);
+    transitHTML += `<div class="transit-row">
+      <span class="transit-planet">${PLANET_GLYPHS[p]}</span>
+      <span class="transit-sign">${SIGN_SYMBOLS[sign]} ${SIGNS[sign]}</span>
+      <span class="transit-deg">${Math.floor(degS)}°${Math.floor((degS%1)*60)}'</span>
+      <span class="transit-house">House ${house} (Placidus)</span>
+    </div>`;
+  }
+  document.getElementById('transitsPanel').innerHTML = transitHTML;
+  document.getElementById('transitsPanel').style.display = 'block';
+}
+
+function setView(v) {
+  state.view = v;
+  document.getElementById('btnMonth').classList.toggle('active', v==='month');
+  document.getElementById('btnWeek').classList.toggle('active', v==='week');
+  document.getElementById('dayDetail').classList.remove('active');
+  document.getElementById('transitsPanel').style.display = 'none';
+  renderView();
+}
+
+async function changeMonth(dir) {
+  if (state.view === 'month') {
+    state.currentMonth += dir;
+    if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+    if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+
+    // Pre-fetch transit data if we're navigating to uncached months
+    if (useAPI) {
+      const checkDate = `${state.currentYear}-${String(state.currentMonth+1).padStart(2,'0')}-15`;
+      if (!positionCache[checkDate]) {
+        const fetchStart = new Date(state.currentYear, state.currentMonth - 1, 1);
+        await fetchTransitRange(fetchStart.getFullYear(), fetchStart.getMonth() + 1, 1, 90);
+      }
+    }
+  } else {
+    state.currentWeekStart.setDate(state.currentWeekStart.getDate() + dir * 7);
+
+    if (useAPI) {
+      const checkDate = `${state.currentWeekStart.getFullYear()}-${String(state.currentWeekStart.getMonth()+1).padStart(2,'0')}-${String(state.currentWeekStart.getDate()).padStart(2,'0')}`;
+      if (!positionCache[checkDate]) {
+        await fetchTransitRange(state.currentWeekStart.getFullYear(), state.currentWeekStart.getMonth() + 1, 1, 60);
+      }
+    }
+  }
+  document.getElementById('dayDetail').classList.remove('active');
+  document.getElementById('transitsPanel').style.display = 'none';
+  renderView();
+}
+
+function resetApp() {
+  document.getElementById('onboarding').style.display = 'block';
+  document.getElementById('dashboard').classList.remove('active');
+  document.getElementById('birthcity').value = '';
+  document.getElementById('birthcountry').value = '';
+  document.getElementById('geoPreview').classList.remove('active');
+  document.getElementById('dstGroup').style.display = 'none';
+  document.getElementById('dstCheck').checked = false;
+  document.getElementById('risingOverride').value = '';
+  selectedCity = null;
+  state.monthData = {};
+}
+</script>
+</body>
+</html>
